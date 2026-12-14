@@ -140,7 +140,7 @@ We are using a advanced table component based on `BaseTable` internally, with mu
 
 ## Development
 
-Use Node 22 and npm: run `npm ci`, then `npm run build` to produce `lib/`, `es/` and `styles.css`. A push to `master` publishes to npm only when `package.json` carries a version that npm does not have yet.
+Use Node 24 and npm: run `npm ci`, then `npm run build` to produce `lib/`, `es/` and `styles.css`. A push to `master` publishes to npm only when `package.json` carries a version that npm does not have yet, through npm trusted publishing (OIDC, no token).
 
 ## Contributing
 
