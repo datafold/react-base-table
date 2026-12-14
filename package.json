@@ -9,13 +9,14 @@
     "lib/",
     "es/",
     "types/",
-    "styles.css"
+    "styles.css",
+    "!**/__snapshots__/"
   ],
   "author": "Datafold team (and authors of repo-origin)",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/datafold/react-base-table/"
+    "url": "git+https://github.com/datafold/react-base-table.git"
   },
   "scripts": {
     "clean": "rm -rf lib es styles.css",
