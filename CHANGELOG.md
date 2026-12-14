@@ -2,6 +2,11 @@
 
 ## NEXT VERSION
 
+## v1.15.5 (2026-12-14)
+
+- chore: build with current Babel 7 and dart-sass on Node 22; no source change
+- chore: stop publishing test files (`*.spec.js`, `__snapshots__`) in `lib/` and `es/`
+
 ## v1.13.2 (2022-05-14)
 
 - fix: error imported by optimization render task

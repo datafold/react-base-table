@@ -1,6 +1,6 @@
 {
   "name": "@datafoldcom/react-base-table",
-  "version": "1.15.4",
+  "version": "1.15.5",
   "description": "a react table component to display large data set with high performance and flexibility, forked from https://github.com/Autodesk/react-base-table.git",
   "main": "lib/index.js",
   "module": "es/index.js",
@@ -19,8 +19,8 @@
   },
   "scripts": {
     "clean": "rm -rf lib es styles.css",
-    "build:js": "cross-env NODE_ENV=production babel src -d lib --ignore '**/*.spec.js','__snapshots__' --copy-files --source-maps",
-    "build:es": "cross-env BABEL_ENV=es NODE_ENV=production babel src -d es --ignore '**/*.spec.js','__snapshots__' --copy-files --source-maps",
+    "build:js": "cross-env NODE_ENV=production babel src -d lib --ignore '**/*.spec.js','__snapshots__' --copy-files --no-copy-ignored --source-maps",
+    "build:es": "cross-env BABEL_ENV=es NODE_ENV=production babel src -d es --ignore '**/*.spec.js','__snapshots__' --copy-files --no-copy-ignored --source-maps",
     "build:css": "sass src/_BaseTable.scss styles.css --style=expanded --no-source-map",
     "build": "npm run build:js && npm run build:es && npm run build:css",
     "format": "prettier --write 'src/**/*.{js,scss}'",
