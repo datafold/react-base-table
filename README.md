@@ -140,7 +140,7 @@ We are using a advanced table component based on `BaseTable` internally, with mu
 
 ## Development
 
-We use `Yarn` as the package manager, checkout this repo and run `yarn` under both root folder and `website` folder in install packages, then run `yarn start` to start the demo site powered by `Gatsby`
+Use Node 22 and npm: run `npm ci`, then `npm run build` to produce `lib/`, `es/` and `styles.css`. A push to `master` publishes to npm only when `package.json` carries a version that npm does not have yet.
 
 ## Contributing
 

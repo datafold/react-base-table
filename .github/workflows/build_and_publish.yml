@@ -5,15 +5,50 @@ on:
     branches:
     - master
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
-      - name: Load AWS credentials
-        id: load-aws-credentials
-        uses: 1password/load-secrets-action@v1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          registry-url: 'https://registry.npmjs.org'
+          scope: '@datafoldcom'
+
+      # No secret is loaded yet: dependency install scripts must not see NPM_TOKEN.
+      - run: npm ci
+
+      - run: npm run build
+
+      # Publish only when npm answers E404 for this version; any other registry error fails the job.
+      - name: Check whether the version is new
+        id: version
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if OUT=$(npm view "@datafoldcom/react-base-table@${VERSION}" version 2>err.txt); then
+            if [ -n "$OUT" ]; then
+              echo "${VERSION} is already on npm; skipping publish"
+              echo "publish=false" >> "$GITHUB_OUTPUT"
+            else
+              echo "publish=true" >> "$GITHUB_OUTPUT"
+            fi
+          elif grep -q E404 err.txt; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            cat err.txt
+            exit 1
+          fi
+
+      - name: Load npm token
+        if: steps.version.outputs.publish == 'true'
+        uses: 1password/load-secrets-action@971116bbffed9bfe57bd55447317d56fbc7a6a81 # v1
         with:
           export-env: true
         env:
@@ -21,14 +56,8 @@ jobs:
           OP_CONNECT_TOKEN: ${{ secrets.OP_CONNECT_TOKEN }}
           NPM_TOKEN: op://CI-CD/NPM-datafoldnpm-Token/credential
 
-      - uses: actions/setup-node@v3
-        with:
-          node-version: '10.x'
-          registry-url: 'https://registry.npmjs.org'
-          scope: '@datafoldcom'
-
-      - run: npm ci
-
-      - run: npm publish --access=public
+      - name: Publish
+        if: steps.version.outputs.publish == 'true'
+        run: npm publish --access=public --ignore-scripts
         env:
           NODE_AUTH_TOKEN: ${{ env.NPM_TOKEN }}
