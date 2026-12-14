@@ -9,7 +9,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Load AWS credentials
         id: load-aws-credentials
@@ -21,14 +21,24 @@ jobs:
           OP_CONNECT_TOKEN: ${{ secrets.OP_CONNECT_TOKEN }}
           NPM_TOKEN: op://CI-CD/NPM-datafoldnpm-Token/credential
 
-      - uses: actions/setup-node@v3
+      - uses: actions/setup-node@v4
         with:
-          node-version: '10.x'
+          node-version: '22.x'
           registry-url: 'https://registry.npmjs.org'
           scope: '@datafoldcom'
 
       - run: npm ci
 
-      - run: npm publish --access=public
+      - run: npm run build
+
+      # A push without a version bump (e.g. a dependency cleanup) must not fail on a republish.
+      - name: Publish if the version is new
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if [ -n "$(npm view "@datafoldcom/react-base-table@${VERSION}" version)" ]; then
+            echo "${VERSION} is already on npm; skipping publish"
+          else
+            npm publish --access=public
+          fi
         env:
           NODE_AUTH_TOKEN: ${{ env.NPM_TOKEN }}
