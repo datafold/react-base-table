@@ -13,6 +13,9 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Only master may deploy to this environment. npm's trusted publisher must name it too,
+    # otherwise a workflow edited on another branch can still publish.
+    environment: npm-publish
     steps:
       - uses: actions/checkout@v4
         with:
